@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 CODE_LENGTH = 7
 ALPHABET_SIZE = len(ALPHABET)
@@ -20,3 +22,19 @@ def calculate_check_digit(word: str) -> str:
     check_index = (-total) % ALPHABET_SIZE
 
     return ALPHABET[check_index]
+
+
+def cyclic_rotations(word: str) -> Iterator[str]:
+    """Generate all cyclic rotations of a word."""
+
+    for i in range(len(word)):
+        yield word[i:] + word[:i]
+
+
+def canonical_rotation(word: str) -> str:
+    """Return the lexicographically smallest cyclic rotation of a word."""
+
+    if not word:
+        raise ValueError("Word must not be empty.")
+
+    return min(cyclic_rotations(word))
