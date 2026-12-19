@@ -1,4 +1,5 @@
-from collections.abc import Iterator
+import secrets
+from collections.abc import Callable, Iterator
 
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 CODE_LENGTH = 7
@@ -38,3 +39,31 @@ def canonical_rotation(word: str) -> str:
         raise ValueError("Word must not be empty.")
 
     return min(cyclic_rotations(word))
+
+
+def generate_code(
+    choose: Callable[[str], str] = secrets.choice,
+) -> str:
+    """Generate a canonical seven-character code with a valid checksum."""
+
+    while True:
+        word = "".join(choose(ALPHABET) for _ in range(CODE_LENGTH - 1))
+        code = word + calculate_check_digit(word)
+
+        if code != "0" * CODE_LENGTH:
+            return canonical_rotation(code)
+
+
+def is_valid_code(code: str) -> bool:
+    """Check whether a generated code satisfies the mathematical constraints."""
+
+    if len(code) != CODE_LENGTH:
+        return False
+
+    if code == "0" * CODE_LENGTH:
+        return False
+
+    if any(character not in ALPHABET for character in code):
+        return False
+
+    return calculate_check_digit(code[:-1]) == code[-1]
