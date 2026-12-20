@@ -70,6 +70,8 @@ class LinkStorage(Protocol):
 
     def get_link(self, code: str) -> Link | None: ...
 
+    def list_links(self) -> list[Link]: ...
+
     def disable_link(self, code: str) -> bool: ...
 
     def record_visit(self, visit: Visit) -> bool: ...
@@ -155,3 +157,7 @@ class LinkService:
         """Return daily visit statistics for an existing link."""
         link = self.get_link(code)
         return self.storage.visits_by_date(link.code)
+
+    def list_links(self) -> list[Link]:
+        """Return all stored links."""
+        return self.storage.list_links()

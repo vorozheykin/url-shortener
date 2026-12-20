@@ -73,9 +73,20 @@ class SQLiteStorage:
                 (code,),
             ).fetchone()
 
-        if row is None:
-            return None
+        return self._to_link(row) if row is not None else None
 
+    def list_links(self) -> list[Link]:
+        """Retrieve all stored links."""
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT * FROM links ORDER BY code"
+            )
+
+            return [self._to_link(row) for row in rows]
+
+    @staticmethod
+    def _to_link(row: sqlite3.Row) -> Link:
+        """Convert a database row into a Link object."""
         return Link(
             code=row["code"],
             original_url=row["original_url"],
