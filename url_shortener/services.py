@@ -1,7 +1,11 @@
 import re
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Protocol
 from urllib.parse import urlsplit
 
-from url_shortener.generator import ALPHABET, CODE_LENGTH
+from url_shortener.generator import ALPHABET, CODE_LENGTH, generate_code
+from url_shortener.models import Link
 
 
 def validate_url(url: str) -> None:
@@ -35,3 +39,54 @@ def validate_alias(alias: str) -> None:
         character in ALPHABET for character in alias
     ):
         raise ValueError("This format is reserved for generated codes.")
+
+
+class LinkStorage(Protocol):
+    """Define the storage operations required by the link service."""
+
+    def add_link(self, link: Link) -> bool: ...
+
+
+def utc_now() -> datetime:
+    """Return the current time in UTC."""
+    return datetime.now(UTC)
+
+
+class LinkService:
+    """Manage short link creation and lifecycle."""
+
+    def __init__(
+        self,
+        storage: LinkStorage,
+        clock: Callable[[], datetime] = utc_now,
+        generator: Callable[[], str] = generate_code,
+    ) -> None:
+        self.storage = storage
+        self.clock = clock
+        self.generator = generator
+
+    def create_link(
+        self,
+        url: str,
+        alias: str | None = None,
+        expires_at: datetime | None = None,
+    ) -> Link:
+        """Create a short link with an optional custom alias."""
+        validate_url(url)
+
+        if alias is not None:
+            validate_alias(alias)
+
+        now = self.clock()
+
+        for _ in range(10):
+            code = alias if alias is not None else self.generator()
+            link = Link(code, url, now, expires_at)
+
+            if self.storage.add_link(link):
+                return link
+
+            if alias is not None:
+                raise ValueError("Alias is already taken.")
+
+        raise RuntimeError("Could not generate a free code.")
