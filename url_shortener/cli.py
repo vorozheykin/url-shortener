@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from url_shortener.database import SQLiteStorage
+from url_shortener.logging_config import configure_logging
 from url_shortener.services import LinkService, utc_now
 
 
@@ -38,6 +39,8 @@ def main(argv: list[str] | None = None) -> None:
         commands.add_parser(name).add_argument("code")
 
     args = parser.parse_args(argv)
+
+    configure_logging()
 
     storage = SQLiteStorage(args.db)
     service = LinkService(storage)

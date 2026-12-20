@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from url_shortener.database import SQLiteStorage
+from url_shortener.logging_config import configure_logging
 from url_shortener.models import Link
 from url_shortener.services import (
     AliasTakenError,
@@ -25,6 +26,8 @@ class LinkCreate(BaseModel):
 def create_app(db: Path = Path("lyndon.db")) -> FastAPI:
     """Create and configure the Lyndon HTTP API."""
     app = FastAPI(title="Lyndon")
+
+    configure_logging()
 
     storage = SQLiteStorage(db)
     storage.initialize()

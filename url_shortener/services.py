@@ -1,3 +1,4 @@
+import logging
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -12,6 +13,9 @@ from url_shortener.generator import (
     is_valid_code,
 )
 from url_shortener.models import Link, Visit
+
+
+logger = logging.getLogger(__name__)
 
 
 def validate_url(url: str) -> None:
@@ -120,11 +124,14 @@ class LinkService:
             link = Link(code, url, now, expires_at)
 
             if self.storage.add_link(link):
+                logger.info("Link created")
                 return link
 
             if alias is not None:
+                logger.warning("Creation rejected: alias taken")
                 raise AliasTakenError("Alias is already taken.")
 
+        logger.error("Code generation failed: retry limit reached")
         raise RuntimeError("Could not generate a free code.")
 
     def get_link(self, code: str) -> Link:
@@ -142,20 +149,25 @@ class LinkService:
         now = self.clock()
 
         if link.is_disabled:
+            logger.warning("Redirect rejected: disabled link")
             raise LinkUnavailableError("Link is disabled.")
 
         if link.is_expired(now):
+            logger.warning("Redirect rejected: expired link")
             raise LinkUnavailableError("Link has expired.")
 
         if not self.storage.record_visit(Visit(link.code, now)):
             raise LinkUnavailableError("Link is no longer active.")
 
+        logger.info("Visit recorded")
         return link.original_url
 
     def disable_link(self, code: str) -> None:
         """Disable a link by code or alias."""
         if not self.storage.disable_link(normalize_code(code)):
             raise LookupError("Link not found.")
+
+        logger.info("Link disabled")
 
     def get_stats(self, code: str) -> dict[str, int]:
         """Return daily visit statistics for an existing link."""
