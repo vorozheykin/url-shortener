@@ -3,7 +3,7 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-from url_shortener.models import Link
+from url_shortener.models import Link, Visit
 
 
 class SQLiteStorage:
@@ -85,3 +85,39 @@ class SQLiteStorage:
             ),
             is_disabled=bool(row["is_disabled"]),
         )
+
+    def disable_link(self, code: str) -> bool:
+        """Disable an existing link."""
+        with closing(self._connect()) as connection, connection:
+            cursor = connection.execute(
+                "UPDATE links SET is_disabled = 1 WHERE code = ?",
+                (code,),
+            )
+            return cursor.rowcount == 1
+
+    def record_visit(self, visit: Visit) -> bool:
+        """Record a visit if the link is active."""
+        with closing(self._connect()) as connection, connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO visits (code, visited_at)
+                SELECT code, :now FROM links
+                WHERE code = :code AND is_disabled = 0
+                  AND (expires_at IS NULL OR :now < expires_at)
+                """,
+                {"code": visit.code, "now": visit.visited_at.isoformat()},
+            )
+            return cursor.rowcount == 1
+
+    def visits_by_date(self, code: str) -> dict[str, int]:
+        """Return daily visit counts for a link."""
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                """
+                SELECT substr(visited_at, 1, 10) AS day, COUNT(*) AS total
+                FROM visits WHERE code = ?
+                GROUP BY day ORDER BY day
+                """,
+                (code,),
+            )
+            return {row["day"]: row["total"] for row in rows}
