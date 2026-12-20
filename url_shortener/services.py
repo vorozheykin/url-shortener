@@ -47,6 +47,10 @@ def validate_alias(alias: str) -> None:
         raise ValueError("This format is reserved for generated codes.")
 
 
+class AliasTakenError(ValueError):
+    """The requested custom alias is already taken."""
+
+
 class LinkUnavailableError(Exception):
     """The link is disabled or expired."""
 
@@ -119,7 +123,7 @@ class LinkService:
                 return link
 
             if alias is not None:
-                raise ValueError("Alias is already taken.")
+                raise AliasTakenError("Alias is already taken.")
 
         raise RuntimeError("Could not generate a free code.")
 
