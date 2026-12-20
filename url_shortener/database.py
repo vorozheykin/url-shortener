@@ -78,9 +78,7 @@ class SQLiteStorage:
     def list_links(self) -> list[Link]:
         """Retrieve all stored links."""
         with closing(self._connect()) as connection:
-            rows = connection.execute(
-                "SELECT * FROM links ORDER BY code"
-            )
+            rows = connection.execute("SELECT * FROM links ORDER BY code")
 
             return [self._to_link(row) for row in rows]
 
@@ -92,9 +90,7 @@ class SQLiteStorage:
             original_url=row["original_url"],
             created_at=datetime.fromisoformat(row["created_at"]),
             expires_at=(
-                datetime.fromisoformat(row["expires_at"])
-                if row["expires_at"]
-                else None
+                datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
             ),
             is_disabled=bool(row["is_disabled"]),
         )

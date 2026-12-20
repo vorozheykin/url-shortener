@@ -70,5 +70,5 @@ def test_single_character_substitutions() -> None:
     for i, original in enumerate(code):
         for replacement in ALPHABET:
             if replacement != original:
-                changed = code[:i] + replacement + code[i + 1:]
+                changed = code[:i] + replacement + code[i + 1 :]
                 assert not is_valid_code(changed), changed

@@ -77,9 +77,7 @@ def test_visits_by_date(storage: SQLiteStorage, sample_link: Link) -> None:
     midnight = sample_link.created_at + timedelta(hours=12)
 
     for seconds in (-2, -1, 0):
-        assert storage.record_visit(
-            Visit(code, midnight + timedelta(seconds=seconds))
-        )
+        assert storage.record_visit(Visit(code, midnight + timedelta(seconds=seconds)))
 
     assert storage.visits_by_date(code) == {
         "2026-12-20": 2,

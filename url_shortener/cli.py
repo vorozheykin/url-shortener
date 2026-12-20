@@ -94,7 +94,13 @@ def main(argv: list[str] | None = None) -> None:
                 for day, count in stats.items():
                     print(f"{day}: {count}")
 
-    except (ValueError, LookupError, RuntimeError, sqlite3.Error, OverflowError) as error:
+    except (
+        ValueError,
+        LookupError,
+        RuntimeError,
+        sqlite3.Error,
+        OverflowError,
+    ) as error:
         parser.error(str(error))
 
 
