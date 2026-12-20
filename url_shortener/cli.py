@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from url_shortener.database import SQLiteStorage
+from url_shortener.demo import load_demo_data
 from url_shortener.logging_config import configure_logging
 from url_shortener.services import LinkService, utc_now
 
@@ -28,6 +29,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     commands.add_parser("init", help="Initialize the database")
+    commands.add_parser("demo", help="Load demonstration data")
     commands.add_parser("list", help="List all links")
 
     create = commands.add_parser("create", help="Create a short link")
@@ -51,6 +53,10 @@ def main(argv: list[str] | None = None) -> None:
         match args.command:
             case "init":
                 print(f"Database ready: {args.db}")
+
+            case "demo":
+                load_demo_data(storage)
+                print("Demo data loaded successfully.")
 
             case "create":
                 expires = None
