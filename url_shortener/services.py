@@ -4,8 +4,14 @@ from datetime import UTC, datetime
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from url_shortener.generator import ALPHABET, CODE_LENGTH, generate_code
-from url_shortener.models import Link
+from url_shortener.generator import (
+    ALPHABET,
+    CODE_LENGTH,
+    canonical_rotation,
+    generate_code,
+    is_valid_code,
+)
+from url_shortener.models import Link, Visit
 
 
 def validate_url(url: str) -> None:
@@ -41,10 +47,34 @@ def validate_alias(alias: str) -> None:
         raise ValueError("This format is reserved for generated codes.")
 
 
+class LinkUnavailableError(Exception):
+    """The link is disabled or expired."""
+
+
+def normalize_code(code: str) -> str:
+    """Validate a code and return its canonical representation."""
+    if len(code) == CODE_LENGTH and all(c in ALPHABET for c in code):
+        if not is_valid_code(code):
+            raise ValueError("Invalid short code.")
+
+        return canonical_rotation(code)
+
+    validate_alias(code)
+    return code
+
+
 class LinkStorage(Protocol):
     """Define the storage operations required by the link service."""
 
     def add_link(self, link: Link) -> bool: ...
+
+    def get_link(self, code: str) -> Link | None: ...
+
+    def disable_link(self, code: str) -> bool: ...
+
+    def record_visit(self, visit: Visit) -> bool: ...
+
+    def visits_by_date(self, code: str) -> dict[str, int]: ...
 
 
 def utc_now() -> datetime:
@@ -90,3 +120,38 @@ class LinkService:
                 raise ValueError("Alias is already taken.")
 
         raise RuntimeError("Could not generate a free code.")
+
+    def get_link(self, code: str) -> Link:
+        """Retrieve an existing link by code or alias."""
+        link = self.storage.get_link(normalize_code(code))
+
+        if link is None:
+            raise LookupError("Link not found.")
+
+        return link
+
+    def resolve(self, code: str) -> str:
+        """Record a successful visit and return the destination URL."""
+        link = self.get_link(code)
+        now = self.clock()
+
+        if link.is_disabled:
+            raise LinkUnavailableError("Link is disabled.")
+
+        if link.is_expired(now):
+            raise LinkUnavailableError("Link has expired.")
+
+        if not self.storage.record_visit(Visit(link.code, now)):
+            raise LinkUnavailableError("Link is no longer active.")
+
+        return link.original_url
+
+    def disable_link(self, code: str) -> None:
+        """Disable a link by code or alias."""
+        if not self.storage.disable_link(normalize_code(code)):
+            raise LookupError("Link not found.")
+
+    def get_stats(self, code: str) -> dict[str, int]:
+        """Return daily visit statistics for an existing link."""
+        link = self.get_link(code)
+        return self.storage.visits_by_date(link.code)

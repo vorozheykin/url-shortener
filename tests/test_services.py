@@ -4,7 +4,12 @@ from pathlib import Path
 import pytest
 
 from url_shortener.database import SQLiteStorage
-from url_shortener.services import LinkService, validate_alias, validate_url
+from url_shortener.services import (
+    LinkService,
+    LinkUnavailableError,
+    validate_alias,
+    validate_url,
+)
 
 
 @pytest.mark.parametrize(
@@ -109,3 +114,61 @@ def test_retry_limit(storage: SQLiteStorage) -> None:
 
     with pytest.raises(RuntimeError, match="free code"):
         service.create_link("https://example.com")
+
+
+def test_rotated_visits(storage: SQLiteStorage) -> None:
+    now = datetime(2026, 12, 20, tzinfo=UTC)
+    service = LinkService(
+        storage,
+        clock=lambda: now,
+        generator=lambda: "abracas",
+    )
+
+    link = service.create_link("https://mipt.ru")
+
+    assert service.get_link("bracasa") == link
+    assert service.get_stats("abracas") == {}
+
+    assert service.resolve("casabra") == link.original_url
+    assert service.resolve("abracas") == link.original_url
+
+    service.disable_link("bracasa")
+
+    with pytest.raises(LinkUnavailableError, match="disabled"):
+        service.resolve("abracas")
+
+    assert service.get_stats("casabra") == {"2026-12-20": 2}
+
+
+def test_alias_expiration(storage: SQLiteStorage) -> None:
+    now = datetime(2026, 12, 20, 11, tzinfo=UTC)
+    end = now.replace(hour=12)
+    service = LinkService(storage, clock=lambda: now)
+
+    link = service.create_link(
+        "https://mipt.ru",
+        alias="my-link",
+        expires_at=end,
+    )
+
+    assert service.resolve("my-link") == link.original_url
+
+    now = end
+
+    with pytest.raises(LinkUnavailableError, match="expired"):
+        service.resolve("my-link")
+
+    assert service.get_stats("my-link") == {"2026-12-20": 1}
+
+
+def test_invalid_and_missing_codes(storage: SQLiteStorage) -> None:
+    service = LinkService(storage)
+
+    with pytest.raises(ValueError, match="Invalid short code"):
+        service.resolve("abracat")
+
+    with pytest.raises(LookupError):
+        service.resolve("missing-link")
+
+    with pytest.raises(LookupError):
+        service.disable_link("missing-link")
