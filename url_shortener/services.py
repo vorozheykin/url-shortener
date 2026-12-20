@@ -14,7 +14,6 @@ from url_shortener.generator import (
 )
 from url_shortener.models import Link, Visit
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -45,9 +44,7 @@ def validate_alias(alias: str) -> None:
             "hyphens or underscores."
         )
 
-    if len(alias) == CODE_LENGTH and all(
-        character in ALPHABET for character in alias
-    ):
+    if len(alias) == CODE_LENGTH and all(character in ALPHABET for character in alias):
         raise ValueError("This format is reserved for generated codes.")
 
 

@@ -53,4 +53,4 @@ def test_visit_is_frozen() -> None:
     visit = Visit("course", START)
 
     with pytest.raises(FrozenInstanceError):
-        setattr(visit, "code", "other")
+        visit.code = "other"  # type: ignore[misc]  # Test frozen field assignment.

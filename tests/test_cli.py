@@ -33,14 +33,16 @@ def test_invalid_hours(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     with pytest.raises(SystemExit) as error:
-        main([
-            "--db",
-            str(tmp_path / "test.db"),
-            "create",
-            "https://mipt.ru",
-            "-t",
-            "0",
-        ])
+        main(
+            [
+                "--db",
+                str(tmp_path / "test.db"),
+                "create",
+                "https://mipt.ru",
+                "-t",
+                "0",
+            ]
+        )
 
     assert error.value.code == 2
     assert "Hours must be positive" in capsys.readouterr().err

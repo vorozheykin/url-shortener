@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 CODE_LENGTH = 7
 ALPHABET_SIZE = len(ALPHABET)
+MAX_GENERATION_ATTEMPTS = 10
 
 
 def calculate_check_digit(word: str) -> str:
@@ -46,12 +47,14 @@ def generate_code(
 ) -> str:
     """Generate a canonical seven-character code with a valid checksum."""
 
-    while True:
+    for _ in range(MAX_GENERATION_ATTEMPTS):
         word = "".join(choose(ALPHABET) for _ in range(CODE_LENGTH - 1))
         code = word + calculate_check_digit(word)
 
         if code != "0" * CODE_LENGTH:
             return canonical_rotation(code)
+
+    raise RuntimeError("Could not generate a valid code.")
 
 
 def is_valid_code(code: str) -> bool:
