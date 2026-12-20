@@ -122,3 +122,44 @@ the expected value, which is plausible given the sample size.
 
 The application handles collisions by enforcing code uniqueness
 in SQLite and retrying automatic code generation when necessary.
+
+## Debugging and Regression Testing
+
+### Potential infinite loop in code generation
+
+#### Problem
+
+The original implementation used an unbounded `while True` loop
+to reject the non-primitive code `0000000`.
+
+An injected character source that continuously returned zero
+could prevent the generator from terminating.
+
+#### Reproduction
+
+A deterministic regression test supplied ten consecutive invalid
+words followed by a valid word.
+
+The original implementation continued to the eleventh attempt
+instead of raising an exception.
+
+#### Solution
+
+The unbounded loop was replaced with a bounded loop using
+`MAX_GENERATION_ATTEMPTS = 10`.
+
+If all attempts fail, the generator raises a `RuntimeError`.
+
+#### Regression test
+
+```bash
+uv run python -m pytest tests/test_generator.py -k stops_after_ten_attempts
+```
+
+The test verifies that the generator stops after ten unsuccessful
+attempts without consuming additional characters.
+
+| Implementation | Result |
+|---|---|
+| Original implementation | FAILED |
+| Corrected implementation | PASSED |

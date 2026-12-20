@@ -72,3 +72,15 @@ def test_single_character_substitutions() -> None:
             if replacement != original:
                 changed = code[:i] + replacement + code[i + 1 :]
                 assert not is_valid_code(changed), changed
+
+
+def test_generate_code_stops_after_ten_attempts() -> None:
+    characters = iter("000000" * 10 + "abraca")
+
+    def choose(alphabet: str) -> str:
+        return next(characters)
+
+    with pytest.raises(RuntimeError, match="valid code"):
+        generate_code(choose=choose)
+
+    assert next(characters) == "a"
