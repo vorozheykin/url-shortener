@@ -172,3 +172,24 @@ def test_invalid_and_missing_codes(storage: SQLiteStorage) -> None:
 
     with pytest.raises(LookupError):
         service.disable_link("missing-link")
+
+
+def test_logging(
+    storage: SQLiteStorage,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO", logger="url_shortener.services")
+
+    service = LinkService(storage)
+
+    service.create_link(
+        "https://example.com/?token=private",
+        alias="course",
+    )
+
+    with pytest.raises(ValueError):
+        service.create_link("https://example.com", alias="course")
+
+    assert "Link created" in caplog.messages
+    assert "Creation rejected: alias taken" in caplog.messages
+    assert "private" not in caplog.text
