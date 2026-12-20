@@ -43,16 +43,17 @@ class SQLiteStorage:
                 ON visits (code, visited_at);
             """)
 
-    def add_link(self, link: Link) -> None:
-        """Save a new link."""
+    def add_link(self, link: Link) -> bool:
+        """Save a link and return False if its code already exists."""
         with closing(self._connect()) as connection:
             with connection:
-                connection.execute(
+                cursor = connection.execute(
                     """
                     INSERT INTO links (
                         code, original_url, created_at, expires_at, is_disabled
                     )
                     VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(code) DO NOTHING
                     """,
                     (
                         link.code,
@@ -62,6 +63,7 @@ class SQLiteStorage:
                         int(link.is_disabled),
                     ),
                 )
+                return cursor.rowcount == 1
 
     def get_link(self, code: str) -> Link | None:
         """Retrieve a link by its code."""

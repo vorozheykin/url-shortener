@@ -1,4 +1,3 @@
-import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -40,8 +39,7 @@ def test_unknown_link(storage: SQLiteStorage) -> None:
 def test_duplicate_code(storage: SQLiteStorage, sample_link: Link) -> None:
     storage.add_link(sample_link)
 
-    with pytest.raises(sqlite3.IntegrityError):
-        storage.add_link(sample_link)
+    assert not storage.add_link(sample_link)
 
 
 def test_persistence(storage: SQLiteStorage, sample_link: Link) -> None:
