@@ -106,14 +106,25 @@ uv run lyndon demo
 uv run lyndon list
 ```
 
-The demonstration dataset contains four links.
+The demo creates 15 reproducible Lyndon codes and 15 custom aliases.
+Synthetic visits span seven UTC dates ending today. Dates without visits
+are omitted. The table shows a sample of the 30 destinations.
 
-| Code | Destination | Status | Initial visits |
+| Code | Destination | Status | Visits |
 |---|---|---|---:|
-| `abracas` | https://mipt.ru | Active | 3 |
-| `github` | https://github.com | Active | 2 |
-| `python` | https://python.org | Active | 0 |
-| `disabled` | https://example.com | Disabled | 0 |
+| `abracas` | MIPT | Active | 142 |
+| `ozon` | Ozon | Active | 128 |
+| `kvant` | Kvantik | Active | 33 |
+| `chess` | Chess Federation of Russia | Active | 0 |
+| `temporary` | Kassir.ru | Expires in 24 hours | 5 |
+| `expired-link` | Detsky Mir | Expired | 12 |
+| `disabled` | Fontanka | Disabled | 8 |
+
+Run `uv run lyndon stats kvant` to see the first seven positive Fibonacci
+numbers as daily visit counts. Expired and disabled links retain their history.
+To try the demo separately, run `uv run lyndon --db sample.db demo` and
+use the same `--db sample.db` option for subsequent CLI commands.
+The default HTTP server reads `lyndon.db`.
 
 Start the HTTP server from the same directory.
 

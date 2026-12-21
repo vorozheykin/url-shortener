@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from url_shortener.cli import main
+from url_shortener.generator import canonical_rotation, is_valid_code
 
 
 def test_cli_workflow(
@@ -53,25 +54,41 @@ def test_demo_data(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     db = ["--db", str(tmp_path / "demo.db")]
-
     main(db + ["demo"])
     assert "Demo data loaded successfully." in capsys.readouterr().out
 
     main(db + ["list"])
-    output = capsys.readouterr().out
-    assert "abracas -> https://mipt.ru" in output
-    assert "github -> https://github.com" in output
-    assert "python -> https://python.org" in output
-    assert "disabled -> https://example.com" in output
+    rows = capsys.readouterr().out.splitlines()
+    assert len(rows) == 30
+    assert len({row.split(" -> ")[1] for row in rows}) == 30
+    assert "abracas -> https://mipt.ru" in rows
+    codes = [row.split(" -> ")[0] for row in rows]
+    generated = [code for code in codes if is_valid_code(code)]
+    assert len(generated) == 15
+    assert all(canonical_rotation(code) == code for code in generated)
 
-    main(db + ["stats", "abracas"])
-    assert "Total visits: 3" in capsys.readouterr().out
+    main(db + ["stats", "kvant"])
+    stats = capsys.readouterr().out.splitlines()
+    assert stats[0] == "Total visits: 33"
+    assert [int(row.split(": ")[1]) for row in stats[1:]] == [1, 1, 2, 3, 5, 8, 13]
 
-    main(db + ["stats", "github"])
-    assert "Total visits: 2" in capsys.readouterr().out
+    for code, total in [
+        ("abracas", 142),
+        ("ozon", 128),
+        ("chess", 0),
+        ("expired-link", 12),
+        ("disabled", 8),
+    ]:
+        main(db + ["stats", code])
+        assert capsys.readouterr().out.splitlines()[0] == f"Total visits: {total}"
 
-    main(db + ["show", "disabled"])
-    assert "Active: False" in capsys.readouterr().out
+    for code, active in [
+        ("temporary", True),
+        ("expired-link", False),
+        ("disabled", False),
+    ]:
+        main(db + ["show", code])
+        assert f"Active: {active}" in capsys.readouterr().out
 
     with pytest.raises(SystemExit) as error:
         main(db + ["demo"])

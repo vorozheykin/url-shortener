@@ -1,4 +1,5 @@
 from datetime import datetime
+from importlib.metadata import version
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -25,7 +26,11 @@ class LinkCreate(BaseModel):
 
 def create_app(db: Path = Path("lyndon.db")) -> FastAPI:
     """Create and configure the Lyndon HTTP API."""
-    app = FastAPI(title="Lyndon")
+    app = FastAPI(
+        title="Lyndon",
+        description="A URL shortener based on combinatorics on words.",
+        version=version("url-shortener"),
+    )
 
     configure_logging()
 
