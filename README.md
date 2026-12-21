@@ -300,25 +300,25 @@ The application combines several mathematical concepts.
 Let $\Sigma$ be a finite, totally ordered alphabet consisting
 of $q$ distinct symbols.
 
-$$
+```math
 \Sigma = \{a_0,a_1,\ldots,a_{q-1}\}
-$$
+```
 
 A word of length $n$ over $\Sigma$ is a finite sequence
 
-$$
+```math
 w = w_1w_2\cdots w_n,
 \qquad w_i \in \Sigma.
-$$
+```
 
 The length of a word is denoted by $|w|$.
 
 The set of all words of length $n$ is denoted by $\Sigma^n$,
 and its cardinality is
 
-$$
+```math
 |\Sigma^n| = q^n.
-$$
+```
 
 The application uses an alphabet of 36 symbols.
 
@@ -328,43 +328,43 @@ The application uses an alphabet of 36 symbols.
 
 Therefore,
 
-$$
+```math
 q = |\Sigma| = 36.
-$$
+```
 
 For words of length seven, the total number of unrestricted
 words is
 
-$$
+```math
 36^7 = 78\,364\,164\,096.
-$$
+```
 
 ### 2. Primitive Words
 
 Given a non-empty word $u$, its $k$-th power is obtained
 by concatenating $k$ copies of $u$.
 
-$$
+```math
 u^k = \underbrace{uu\cdots u}_{k\text{ copies}}
-$$
+```
 
 For example,
 
-$$
+```math
 (\mathtt{ab})^3 = \mathtt{ababab}.
-$$
+```
 
 A non-empty word $w$ is called **primitive** if it cannot
 be expressed as a non-trivial power of a shorter word.
 
 Formally,
 
-$$
+```math
 w \text{ is primitive}
 \iff
 \nexists u\in\Sigma^+,\ k\geq 2
 \text{ such that } w=u^k.
-$$
+```
 
 | Word | Primitive | Explanation |
 |---|---|---|
@@ -383,30 +383,30 @@ A cyclic rotation moves a prefix of a word to its end.
 
 For a word
 
-$$
+```math
 w = w_1w_2\cdots w_n,
-$$
+```
 
 define the left cyclic rotation by $k$ positions as
 
-$$
+```math
 \rho_k(w)
 =
 w_{k+1}\cdots w_nw_1\cdots w_k,
-\qquad 0\leq k<n.
-$$
+\qquad 0\leq k < n.
+```
 
 For example,
 
-$$
+```math
 \rho_2(\mathtt{abcde})=\mathtt{cdeab}.
-$$
+```
 
 The set of all cyclic rotations of a word is
 
-$$
-R(w)=\{\rho_k(w)\mid 0\leq k<n\}.
-$$
+```math
+R(w)=\{\rho_k(w)\mid 0\leq k < n\}.
+```
 
 Consider the word `abracas`.
 
@@ -424,32 +424,32 @@ All seven rotations are distinct.
 
 In contrast, the word `abab` has only two distinct rotations.
 
-$$
+```math
 R(\mathtt{abab})
 =
 \{\mathtt{abab},\mathtt{baba}\}.
-$$
+```
 
 A word of length $n$ is primitive if and only if it has
 exactly $n$ distinct cyclic rotations.
 
-$$
+```math
 w \text{ is primitive}
 \iff
 |R(w)|=|w|.
-$$
+```
 
 ### 4. Cyclic Equivalence and Necklaces
 
 Two words $u,v\in\Sigma^n$ are cyclically equivalent if
 one can be obtained from the other by a cyclic rotation.
 
-$$
+```math
 u\sim v
 \iff
 \exists k\in\{0,\ldots,n-1\}
 \text{ such that } v=\rho_k(u).
-$$
+```
 
 This relation is an equivalence relation.
 
@@ -459,9 +459,9 @@ This relation is an equivalence relation.
 
 The equivalence class of a word is called a **necklace**.
 
-$$
+```math
 [w]=\{v\in\Sigma^n\mid v\sim w\}=R(w).
-$$
+```
 
 Intuitively, imagine writing the symbols of a word around
 a circular necklace.
@@ -494,11 +494,11 @@ cyclic rotations.
 
 Formally, a word $w\in\Sigma^n$ is a Lyndon word if
 
-$$
+```math
 w <_{\mathrm{lex}} \rho_k(w)
 \qquad
 \forall k\in\{1,\ldots,n-1\}.
-$$
+```
 
 Equivalently, a Lyndon word is the lexicographically smallest
 representative of a primitive necklace.
@@ -507,18 +507,18 @@ Every primitive necklace contains exactly one Lyndon word.
 
 Consider the following primitive necklace.
 
-$$
+```math
 R(\mathtt{abc})
 =
 \{\mathtt{abc},\mathtt{bca},\mathtt{cab}\}.
-$$
+```
 
 Since
 
-$$
+```math
 \mathtt{abc}<_{\mathrm{lex}}\mathtt{bca}
 <_{\mathrm{lex}}\mathtt{cab},
-$$
+```
 
 the word `abc` is its Lyndon representative.
 
@@ -540,9 +540,9 @@ The strict inequality is essential.
 For example, `abab` is lexicographically minimal among
 its rotations, but
 
-$$
+```math
 \rho_2(\mathtt{abab})=\mathtt{abab}.
-$$
+```
 
 Therefore, `abab` is not a Lyndon word.
 
@@ -550,22 +550,22 @@ Therefore, `abab` is not a Lyndon word.
 
 The application defines a canonicalization function
 
-$$
+```math
 C(w)=\min_{\mathrm{lex}} R(w).
-$$
+```
 
 For every cyclic rotation of $w$, the canonical representation
 remains unchanged.
 
-$$
+```math
 C(\rho_k(w))=C(w).
-$$
+```
 
 Canonicalization is also idempotent.
 
-$$
+```math
 C(C(w))=C(w).
-$$
+```
 
 These properties allow the application to normalize
 different representations of the same generated code
@@ -587,18 +587,18 @@ A classical result in combinatorics on words gives the
 number of Lyndon words of length $n$ over an alphabet
 of size $q$.
 
-$$
+```math
 L_q(n)
 =
 \frac{1}{n}
 \sum_{d\mid n}\mu(d)q^{n/d},
-$$
+```
 
 where $\mu$ is the Möbius function.
 
 The Möbius function is defined by
 
-$$
+```math
 \mu(d)=
 \begin{cases}
 1, & d=1,\\
@@ -606,25 +606,25 @@ $$
 (-1)^r, & d \text{ is a product of } r
 \text{ distinct primes}.
 \end{cases}
-$$
+```
 
 When $n$ is prime, its only positive divisors are $1$ and $n$.
 
 Consequently,
 
-$$
+```math
 L_q(n)=\frac{q^n-q}{n}.
-$$
+```
 
 For the alphabet and word length used in this project,
 
-$$
+```math
 L_{36}(7)
 =
 \frac{36^7-36}{7}
 =
 11\,194\,880\,580.
-$$
+```
 
 This is the number of all Lyndon words of length seven
 over the chosen alphabet.
@@ -636,39 +636,39 @@ checksum constraint.
 
 Each symbol is assigned its position in the ordered alphabet.
 
-$$
+```math
 \varphi:\Sigma\rightarrow\mathbb{Z}_{36}
-$$
+```
 
 For example,
 
-$$
+```math
 \varphi(\mathtt{0})=0,\qquad
 \varphi(\mathtt{a})=10,\qquad
 \varphi(\mathtt{z})=35.
-$$
+```
 
 Let
 
-$$
+```math
 x_i=\varphi(w_i).
-$$
+```
 
 The generator independently selects six uniformly distributed
 symbols and computes the seventh symbol using modular arithmetic.
 
-$$
+```math
 x_7=
 \left(-\sum_{i=1}^{6}x_i\right)\bmod 36.
-$$
+```
 
 The resulting word satisfies the following invariant.
 
-$$
+```math
 \boxed{
 \sum_{i=1}^{7}x_i\equiv 0\pmod{36}
 }
-$$
+```
 
 Consider the word `abraca`.
 
@@ -678,15 +678,15 @@ Consider the word `abraca`.
 
 The sum of the first six symbol values is
 
-$$
+```math
 10+11+27+10+12+10=80.
-$$
+```
 
 Therefore,
 
-$$
+```math
 x_7=(-80)\bmod 36=28.
-$$
+```
 
 The symbol with index 28 is `s`.
 
@@ -694,9 +694,9 @@ The resulting word is `abracas`.
 
 Its checksum satisfies
 
-$$
+```math
 80+28=108=3\cdot36.
-$$
+```
 
 ### 9. Compatibility with Cyclic Rotations
 
@@ -706,25 +706,25 @@ A cyclic rotation preserves this sum.
 
 Define
 
-$$
+```math
 S(w)=\sum_{i=1}^{|w|}\varphi(w_i)\pmod{36}.
-$$
+```
 
 Then
 
-$$
+```math
 S(\rho_k(w))=S(w)
-$$
+```
 
 for every cyclic rotation.
 
 In particular,
 
-$$
+```math
 S(w)=0
 \implies
 S(C(w))=0.
-$$
+```
 
 This property allows checksum validation and canonicalization
 to work together.
@@ -740,29 +740,29 @@ $x_j$ that is replaced by a different symbol with value $y_j$.
 
 The modified checksum becomes
 
-$$
+```math
 S(w')\equiv S(w)-x_j+y_j\pmod{36}.
-$$
+```
 
 Since the original checksum is zero,
 
-$$
+```math
 S(w')\equiv y_j-x_j\pmod{36}.
-$$
+```
 
-Both values belong to $\{0,\ldots,35\}$, and $x_j\neq y_j$.
+Both values belong to $\lbrace 0,\ldots,35\rbrace$, and $x_j\neq y_j$.
 
 Therefore,
 
-$$
+```math
 0<|y_j-x_j|<36.
-$$
+```
 
 It follows that
 
-$$
+```math
 \boxed{S(w')\not\equiv0\pmod{36}}.
-$$
+```
 
 Every single-character substitution within the alphabet
 is detectable.
@@ -782,41 +782,41 @@ multiple substitutions or transpositions.
 The choice of word length is motivated by two mathematical
 properties.
 
-$$
+```math
 7\text{ is prime}
-$$
+```
 
 and
 
-$$
+```math
 \gcd(7,36)=1.
-$$
+```
 
 Since seven is prime, every non-primitive word of length
 seven must consist of a single repeated symbol.
 
 Such a word has the form
 
-$$
+```math
 w=a^7.
-$$
+```
 
 Let $x=\varphi(a)$.
 
 For this word to satisfy the checksum condition,
 
-$$
+```math
 7x\equiv0\pmod{36}.
-$$
+```
 
 Since 7 and 36 are coprime, multiplication by 7 is
 invertible modulo 36.
 
 Consequently,
 
-$$
+```math
 x\equiv0\pmod{36}.
-$$
+```
 
 The only non-primitive word satisfying the checksum
 condition is therefore
@@ -836,7 +836,7 @@ cyclic rotations and a unique Lyndon representative.
 Let $\mathcal{V}$ denote the set of checksum-valid words
 of length seven.
 
-$$
+```math
 \mathcal{V}
 =
 \left\{
@@ -845,7 +845,7 @@ w\in\Sigma^7
 \sum_{i=1}^{7}\varphi(w_i)
 \equiv0\pmod{36}
 \right\}.
-$$
+```
 
 The first six symbols can be selected freely.
 
@@ -853,38 +853,38 @@ The seventh symbol is uniquely determined by the checksum.
 
 Therefore,
 
-$$
+```math
 |\mathcal{V}|=36^6.
-$$
+```
 
 After excluding the constant zero word,
 
-$$
+```math
 |\mathcal{V}\setminus\{\mathtt{0000000}\}|
 =
 36^6-1.
-$$
+```
 
 Every remaining cyclic equivalence class contains exactly
 seven distinct words.
 
 The number of canonical codes is therefore
 
-$$
+```math
 N=\frac{36^6-1}{7}.
-$$
+```
 
 Substituting the numerical values gives
 
-$$
+```math
 N=\frac{2\,176\,782\,336-1}{7}.
-$$
+```
 
 Finally,
 
-$$
+```math
 \boxed{N=310\,968\,905}.
-$$
+```
 
 | Construction stage | Number of words or classes |
 |---|---:|
@@ -899,23 +899,23 @@ $$
 The construction can be generalized to an alphabet of size
 $q$ and a prime word length $p$ satisfying
 
-$$
+```math
 \gcd(p,q)=1.
-$$
+```
 
 Under the additive checksum constraint
 
-$$
+```math
 \sum_{i=1}^{p}x_i\equiv0\pmod q,
-$$
+```
 
 the number of valid canonical codes is
 
-$$
+```math
 \boxed{
 N(q,p)=\frac{q^{p-1}-1}{p}
 }.
-$$
+```
 
 The implementation uses the particular case $q=36$ and $p=7$.
 
@@ -935,13 +935,13 @@ under canonicalization.
 
 Consequently, conditional on successful generation,
 
-$$
+```math
 \Pr(C(w)=c)
 =
 \frac{7}{36^6-1}
 =
 \frac{1}{N}.
-$$
+```
 
 This uniform distribution allows the classical birthday
 problem to be applied to collision probability estimation.
@@ -1037,9 +1037,9 @@ Constructing each rotation requires $O(n)$ time.
 
 Therefore, the total time complexity is
 
-$$
+```math
 T(n)=O(n)\cdot O(n)=O(n^2).
-$$
+```
 
 Rotations are generated lazily using a Python generator.
 
@@ -1203,9 +1203,9 @@ at this stage.
 The generator produces uniformly distributed canonical codes
 from a space of
 
-$$
+```math
 N=310\,968\,905
-$$
+```
 
 possible values.
 
@@ -1216,45 +1216,45 @@ generated codes can be derived from the classical birthday problem.
 
 The probability that all generated codes are distinct is
 
-$$
+```math
 P_{\mathrm{distinct}}(k)
 =
 \prod_{i=0}^{k-1}
 \left(1-\frac{i}{N}\right).
-$$
+```
 
 Therefore, the probability of at least one collision is
 
-$$
+```math
 \boxed{
 P_{\mathrm{collision}}(k)
 =
 1-\prod_{i=0}^{k-1}
 \left(1-\frac{i}{N}\right)
 }.
-$$
+```
 
 For $k$ small relative to $N$, this probability can be
 approximated by
 
-$$
+```math
 P_{\mathrm{collision}}(k)
 \approx
 1-e^{-\frac{k(k-1)}{2N}}.
-$$
+```
 
 The approximate number of draws required to reach a 50%
 collision probability is
 
-$$
+```math
 k_{0.5}\approx\sqrt{2N\ln 2}.
-$$
+```
 
 For the code space used in this application,
 
-$$
+```math
 k_{0.5}\approx20\,763.
-$$
+```
 
 Evaluating the exact probability shows that 20,764 is the
 smallest integer number of draws for which the collision
