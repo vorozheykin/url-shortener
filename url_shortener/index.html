@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyndon · Links</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#192342;font:15px/1.5 system-ui,sans-serif}
+main,nav{width:min(1080px,93%);margin:auto}
+nav,header,.tools,.row,.actions,form{display:flex;align-items:center;gap:12px}
+nav{height:80px}nav strong{font-size:23px;letter-spacing:-1px;margin-right:auto}
+a{color:#4338ca;text-decoration:none}a:hover{text-decoration:underline}
+.mark{display:grid;place-items:center;background:#4338ca;color:white;border-radius:12px;width:38px;height:38px;font-size:26px}
+section{background:white;border:1px solid #e1e4ee;border-radius:18px;overflow:hidden}
+.hero{background:#192342;color:white;padding:28px 30px}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:20px}
+form{align-items:end;margin-top:18px;flex-wrap:wrap}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;flex:1}
+label:first-child{flex:3;min-width:min(100%,265px)}
+input,select,button{font:inherit;font-size:14px;border:1px solid #dfe3ef;border-radius:9px;padding:10px 12px;color:#192342;background:white;min-width:0;height:43px}
+button{cursor:pointer;font-weight:600}button:hover{background:#eef1ff}button:disabled{opacity:.55;cursor:default}
+.primary{background:#baf3ce;border:0;padding-inline:22px}.primary:hover{background:#9eeab9}
+#message:not(:empty){margin-top:14px}#message a{color:#baf3ce;font-family:monospace}
+header{margin:30px 0 14px;flex-wrap:wrap}header h2{margin-right:auto}
+.tools{flex-wrap:wrap;gap:8px}.tools input{width:205px}
+.row{padding:17px 20px;flex-wrap:wrap}.row+.row{border-top:1px solid #e7eaf1}
+.info{flex:1;min-width:190px;overflow:hidden}
+.code{font:600 17px monospace}small{display:block;color:#606a81;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;font-size:13px}
+.badge{font-size:12px;font-weight:600;background:#def7ec;color:#126447;padding:4px 11px;border-radius:22px}
+.Expired{background:#fff0d6;color:#894907}.Disabled{background:#ededf3;color:#555969}
+.actions{gap:7px}.actions button{height:36px;padding:5px 12px;font-size:13px}
+.danger{color:#aa3546}footer{margin:18px 0 50px;color:#656d83;font-size:13px}
+dialog{border:none;border-radius:18px;width:min(470px,94%);padding:24px;color:inherit}
+dialog::backdrop{background:#11193888}dialog button{float:right}dialog p{overflow-wrap:anywhere;margin:10px 0}
+#chart{max-height:52vh;overflow:auto}.bar{display:grid;grid-template-columns:95px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:9px 0}
+i{background:#675bea;height:12px;border-radius:4px}
+@media(max-width:680px){.hero{padding:20px}label,form button{flex:1 1 100%}.actions{width:100%}.tools input{flex:1;width:135px}.row{padding:14px}nav{height:66px}.info{min-width:130px}}
+</style>
+<main>
+<nav><span class="mark">↗</span><strong>Lyndon</strong><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></nav>
+<section class="hero">
+<h1>Shorten a link</h1>
+<form id="create">
+<label>Destination URL<input name="url" type="url" required placeholder="https://example.com"></label>
+<label>Custom alias (optional)<input name="alias" placeholder="Auto-generate" maxlength="32"></label>
+<label>Expires in<select name="ttl"><option value="">Never</option><option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option></select></label>
+<button class="primary">Shorten ↗</button>
+</form>
+<div id="message" role="status"></div>
+</section>
+<header><h2 id="count">Your links</h2>
+<div class="tools"><input type="search" id="query" placeholder="Search code or URL" aria-label="Search">
+<select id="filter" aria-label="Status"><option value="">All statuses</option><option>Active</option><option>Expired</option><option>Disabled</option></select>
+<button id="reload">Refresh</button></div></header>
+<section id="links" aria-live="polite"></section>
+<footer>Open a short code to visit its destination. Each successful redirect counts as one visit.</footer>
+<dialog id="stats"><button id="close">Close</button><h2 id="title"></h2><p id="details"></p><strong id="total"></strong><div id="chart"></div></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let links=[];
+function node(tag,text,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;return e;
+}
+function action(text,fn,cls=''){
+ const b=node('button',text,cls);b.type='button';b.onclick=fn;return b;
+}
+async function request(path,options){
+ const r=await fetch(path,options);
+ if(r.status===204)return;
+ const data=await r.json();
+ if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Check the URL and alias.');
+ return data;
+}
+function statusOf(l){
+ if(l.is_disabled)return 'Disabled';
+ if(l.expires_at && Date.parse(l.expires_at)<=Date.now())return 'Expired';
+ return 'Active';
+}
+function shortLink(code){
+ const a=node('a','/s/'+code,'code');a.href='/s/'+encodeURIComponent(code);
+ a.target='_blank';a.rel='noopener';return a;
+}
+function copyButton(code){
+ const b=action('Copy',async()=>{
+ const url=shortLink(code).href;
+ try{await navigator.clipboard.writeText(url);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500)}
+ catch{prompt('Copy this link',url)}
+ });return b;
+}
+async function showStats(l){
+ $('title').textContent=l.code;
+ $('details').textContent=l.original_url+' · '+(l.expires_at?'Expiry: '+new Date(l.expires_at).toLocaleString():'No expiration');
+ $('total').textContent='Loading…';$('chart').replaceChildren();$('stats').showModal();
+ try{
+ const stats=await request('/links/'+encodeURIComponent(l.code)+'/stats');
+ if($('title').textContent!==l.code)return;
+ const values=Object.values(stats);
+ const max=Math.max(1,...values);
+ $('total').textContent=values.reduce((a,b)=>a+b,0)+' visits · daily counts in UTC';
+ for(const [date,n] of Object.entries(stats).sort()){
+ const row=node('div','','bar'),bar=node('i','');bar.style.width=100*n/max+'%';
+ row.append(node('span',date),bar,node('b',n));$('chart').append(row);
+ }
+ }catch(e){$('total').textContent=e.message}
+}
+async function disable(l){
+ if(!confirm('Permanently disable /s/'+l.code+'? The alias will stay reserved.'))return;
+ try{await request('/links/'+encodeURIComponent(l.code)+'/disable',{method:'PATCH'});await load()}
+ catch(e){alert(e.message)}
+}
+function draw(){
+ const q=$('query').value.toLowerCase().trim(),f=$('filter').value;
+ const visible=links.filter(l=>(!f||statusOf(l)===f)&&(l.code+' '+l.original_url).toLowerCase().includes(q));
+ $('count').textContent='Your links · '+visible.length;
+ $('links').replaceChildren();
+ if(!visible.length)$('links').append(node('p',links.length?'No matches. Try another search.':'Create your first short link above.','row'));
+ for(const l of visible){
+ const s=statusOf(l),row=node('div','','row'),info=node('div','','info'),buttons=node('div','','actions');
+ const url=node('small',l.original_url);url.title=l.original_url;
+ info.append(s==='Active'?shortLink(l.code):node('span','/s/'+l.code,'code'),url);
+ if(s==='Active')buttons.append(copyButton(l.code));
+ buttons.append(action('Stats',()=>showStats(l)));
+ if(s==='Active')buttons.append(action('Disable',()=>disable(l),'danger'));
+ row.append(info,node('span',s,'badge '+s),buttons);$('links').append(row);
+ }
+}
+async function load(){
+ try{links=await request('/links');draw()}catch(e){$('links').replaceChildren(node('p','Could not load links. Click Refresh.','row'))}
+}
+$('create').onsubmit=async e=>{
+ e.preventDefault();const form=e.currentTarget,d=new FormData(form),hours=Number(d.get('ttl'));
+ const payload={url:d.get('url').trim(),alias:d.get('alias').trim()||null,expires_at:hours?new Date(Date.now()+hours*3600000).toISOString():null};
+ const b=form.querySelector('button');b.disabled=true;
+ try{
+ const l=await request('/links',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ $('message').replaceChildren('Created ',shortLink(l.code),' ',copyButton(l.code));
+ form.reset();$('query').value='';$('filter').value='';await load();
+ }catch(e){$('message').textContent=e.message}finally{b.disabled=false}
+};
+$('query').oninput=draw;$('filter').onchange=draw;$('reload').onclick=load;
+$('close').onclick=()=>$('stats').close();load();
+</script></html>

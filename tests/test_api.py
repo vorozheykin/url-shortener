@@ -1,4 +1,5 @@
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -56,3 +57,43 @@ def test_rotated_redirect(
     main(["--db", str(db), "stats", code])
 
     assert "Total visits: 1" in capsys.readouterr().out
+
+
+def test_web_home(tmp_path: Path) -> None:
+    with TestClient(create_app(tmp_path / "web.db")) as client:
+        home = client.get("/")
+
+        assert home.status_code == 200
+        assert home.headers["content-type"].startswith("text/html")
+        assert "Shorten a link" in home.text
+        assert client.get("/docs").status_code == 200
+        assert "/" not in client.get("/openapi.json").json()["paths"]
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["serve --db demo.db", "--db demo.db serve", "serve"],
+)
+def test_serve_uses_cli_database(
+    command: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    db = "demo.db" if "--db" in command else "lyndon.db"
+
+    main(["--db", db, "create", "https://mipt.ru", "-a", "mipt"])
+
+    with patch("uvicorn.run") as run:
+        main(command.split())
+
+    run.assert_called_once()
+
+    assert run.call_args.kwargs == {
+        "host": "127.0.0.1",
+        "port": 8000,
+    }
+
+    with TestClient(run.call_args.args[0]) as client:
+        assert client.get("/links/mipt").json()["original_url"] == "https://mipt.ru"
