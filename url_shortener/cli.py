@@ -1,6 +1,7 @@
 import argparse
 import sqlite3
 from datetime import timedelta
+from importlib.metadata import version
 from pathlib import Path
 
 from url_shortener.database import SQLiteStorage
@@ -13,34 +14,139 @@ def main(argv: list[str] | None = None) -> None:
     """Run the Lyndon command-line interface."""
     parser = argparse.ArgumentParser(
         prog="lyndon",
-        description="Create and manage short links.",
+        description=(
+            "Lyndon — URL Shortener\nA URL shortener based on combinatorics on words."
+        ),
+        formatter_class=argparse.RawTextHelpFormatter,
+        epilog="""
+Examples:
+  lyndon init
+  lyndon demo
+  lyndon create https://mipt.ru
+  lyndon create https://mipt.ru -a mipt -t 24
+  lyndon list
+  lyndon show abracas
+  lyndon stats abracas
+  lyndon disable abracas
+  lyndon serve
+  lyndon serve --db showcase.db
+
+Web interface:
+  http://127.0.0.1:8000/
+
+API documentation:
+  http://127.0.0.1:8000/docs
+
+Use 'lyndon COMMAND --help' for more information.
+""",
+    )
+
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"Lyndon {version('url-shortener')}",
     )
 
     parser.add_argument(
         "--db",
         type=Path,
         default=Path("lyndon.db"),
-        help="Path to the SQLite database",
+        metavar="PATH",
+        help="SQLite database path (default: lyndon.db)",
     )
 
     commands = parser.add_subparsers(
+        title="Commands",
         dest="command",
         required=True,
+        metavar="COMMAND",
     )
 
-    commands.add_parser("init", help="Initialize the database")
-    commands.add_parser("demo", help="Load demonstration data")
-    commands.add_parser("list", help="List all links")
+    commands.add_parser(
+        "init",
+        help="Initialize the SQLite database",
+    )
 
-    create = commands.add_parser("create", help="Create a short link")
-    create.add_argument("url", help="Destination URL")
-    create.add_argument("-a", "--alias", help="Custom alias")
-    create.add_argument("-t", "--hours", type=int, help="Lifetime in hours")
+    commands.add_parser(
+        "demo",
+        help="Load 30 demonstration links",
+        description="Load sample links and seven days of visit statistics "
+        "into an empty database.",
+    )
 
-    for name in ("show", "disable", "stats"):
-        commands.add_parser(name).add_argument("code")
+    create = commands.add_parser(
+        "create",
+        help="Create a short link",
+        description="Create a generated short link or a custom alias.",
+        epilog="Example: lyndon create https://mipt.ru -a mipt -t 24",
+    )
+
+    create.add_argument(
+        "url",
+        help="Destination URL (HTTP or HTTPS)",
+    )
+
+    create.add_argument(
+        "-a",
+        "--alias",
+        help="Custom alias (3–32 characters)",
+    )
+
+    create.add_argument(
+        "-t",
+        "--hours",
+        type=int,
+        help="Lifetime in hours (default: no expiration)",
+    )
+
+    commands.add_parser(
+        "list",
+        help="List all stored links",
+    )
+
+    code_commands = {
+        "show": "Show link details and expiration",
+        "disable": "Permanently disable a link",
+        "stats": "Show daily visit statistics",
+    }
+
+    for name, description in code_commands.items():
+        command = commands.add_parser(
+            name,
+            help=description,
+            description=description,
+            epilog=f"Example: lyndon {name} abracas",
+        )
+
+        command.add_argument(
+            "code",
+            help="Generated short code or custom alias",
+        )
+
+    serve = commands.add_parser(
+        "serve",
+        help="Start the web interface and REST API",
+        description="Start the local Lyndon server at http://127.0.0.1:8000/",
+        epilog="Example: lyndon serve --db showcase.db",
+    )
+
+    serve.add_argument(
+        "--db",
+        type=Path,
+        default=argparse.SUPPRESS,
+        metavar="PATH",
+        help="Path to the SQLite database",
+    )
 
     args = parser.parse_args(argv)
+
+    if args.command == "serve":
+        import uvicorn
+
+        from url_shortener.api import create_app
+
+        uvicorn.run(create_app(args.db), host="127.0.0.1", port=8000)
+        return
 
     configure_logging()
 

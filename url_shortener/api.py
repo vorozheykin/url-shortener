@@ -3,7 +3,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from url_shortener.database import SQLiteStorage
@@ -37,6 +37,11 @@ def create_app(db: Path = Path("lyndon.db")) -> FastAPI:
     storage = SQLiteStorage(db)
     storage.initialize()
     service = LinkService(storage)
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def home() -> str:
+        """Serve the web interface."""
+        return Path(__file__).with_name("index.html").read_text(encoding="utf-8")
 
     @app.exception_handler(ValueError)
     def invalid_input(request: Request, error: ValueError) -> JSONResponse:
